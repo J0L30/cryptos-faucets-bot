@@ -1,14 +1,28 @@
 {
-  "name": "crypto-bot",
-  "version": "1.0.0",
-  "author": "XternA",
+  "name": "crypto-faucet-bot",
+  "version": "2.0.0",
+  "author": "Beginner Friendly Edition",
   "license": "MIT",
-  "description": "Script to automatically collect coins from CryptosFaucets.",
+  "description": "Beginner-friendly crypto faucet collector with configurable referral links",
+  "main": "modules/bot.js",
+  "scripts": {
+    "start": "node modules/bot.js",
+    "signup": "node modules/signup.js",
+    "test": "node -e \"console.log('Config OK:', require('./modules/system').configs.get('user.email'))\""
+  },
   "dependencies": {
     "properties-reader": "^2.1.1",
-    "puppeteer": "^5.5.0",
-    "puppeteer-extra": "^3.1.15",
-    "puppeteer-extra-plugin-stealth": "^2.6.5",
+    "puppeteer": "^21.0.0",
     "puppeteer-select": "^1.0.3"
-  }
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "crypto",
+    "faucet",
+    "bitcoin",
+    "automation",
+    "beginner"
+  ]
 }

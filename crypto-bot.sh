@@ -1,23 +1,21 @@
 #!/bin/sh
 
-NODE=`which node`
+# سكريبت تشغيل البوت - يوجه للمجلد الصحيح ويشغل npm start
+# البوت يدير حلقة الانتظار داخلياً، لا حاجة لحلقة خارجية
 
 run() {
-  while true; do
-    clear && $NODE modules/bot.js
-    sleep 3
-  done
+    npm start
 }
 
-UNAME=$( command -v uname)
-case $( "${UNAME}" | tr '[:upper:]' '[:lower:]') in
+UNAME=$(command -v uname)
+case $("${UNAME}" | tr '[:upper:]' '[:lower:]') in
   linux*)
-    ABSPATH=$(readlink -f $0)
-    ABSDIR=$(dirname $ABSPATH)
-    cd $ABSDIR; run
+    ABSPATH=$(readlink -f "$0")
+    ABSDIR=$(dirname "$ABSPATH")
+    cd "$ABSDIR"; run
     ;;
   darwin*)
     DIR="$(dirname "$(readlink -f "$0")")"
-    cd $DIR; run
+    cd "$DIR"; run
     ;;
 esac
