@@ -1,166 +1,142 @@
-## About This Project
-A faucet company offering free crypto rolls every hour from Cryptos Faucets. The aim of this script is to automate the rolls and collect the free cryptos.
+# Crypto Faucet Bot - Beginner Edition
 
-This was a project developed for personal use and better left ran unattended. You can run this on your computer or server, wherever you choose to run it.
+بوت بسيط لجمع العملات المشفرة المجانية من صنابير (Faucets) مع روابط إحالة قابلة للتخصيص.
 
-The current coins that's claimed is: **BTC  ETH  LTC  BNB  USDT  USDC  TRON  LINK  ADA  DOGE  NEO  DASH  NEM  XRP**
+## ✨ المميزات
 
-The bot also is capable of applying promo codes that **[Crypto Faucets](https://twitter.com/cryptosfaucets)** occasically publishes, provided the code hasn't been applied to the account before. This allows the account to gain additional coin claims and reset the wait counter.
+- **روابط إحالة قابلة للتعديل** - غيّر `ref codes` في `config.ini` بروابطك الخاصة
+- **كود نظيف ومبسط** - سهل الفهم للمبتدئين
+- **متوافق مع شروط الاستخدام** - بدون تخفي أو حجب إعلانات عنيف
+- **دعم 14 عملة** - BTC, ETH, LTC, USDT, USDC, BNB, LINK, NEO, ADA, DOGE, TRON, DASH, XRP, NEM
+- **رموز ترويجية اختيارية** - يفحص تويتر للرموز تلقائياً
 
-## Getting Started
-In order to run the script, you will require Node.js to be pre-installed first. The script uses a combination of [Node.js](https://nodejs.org/en), [Puppeteer](https://github.com/puppeteer/puppeteer) and [Chromium](https://www.chromium.org).
+## 🚀 البدء السريع
 
-### Prerequisites
-Install Node.js: https://nodejs.org/en/download/
+### 1. المتطلبات
+- **Node.js 18+** - [تحميل](https://nodejs.org/)
+- **Git** (اختياري للتحديثات)
 
-Once installed, using the `Terminal` (Linux/macOS) or `Command Prompt` (Windows), simply execute `npm i` or `npm install` in the directory of this project. Node.js's package manager will then automatically install all the required dependencies from `package.json`.
+### 2. التثبيت
+```bash
+# استنساخ المشروع
+git clone <repository-url>
+cd crypto-faucet-bot
 
-## Usage
-With all the pre-requisites setup and completed the rest is pretty straightforward.
+# تثبيت المكتبات
+npm install
+```
 
-A brief note in case you're not familiar with command line or terminal usage. On Windows, you can simply run the `.bat` file or via Command Prompt by typing in the command.
-On Linux and macOS, you will need to run the `.sh` file via a Terminal.
+### 3. الإعداد (مهم!)
+عدّل ملف `config.ini` وأضف بياناتك:
 
-### 1. Bot Configuration
-You need to first edit the `config.ini` and supply an email and password. The email and password will be used to sign up and login to claim the rewards across the sites.
-
-#### Credentials
-Replace the section `<email>` and `<pass>` with your chosen credentials.
 ```ini
 [user]
-email=<email>
-pass=<pass>
+email=your-email@example.com
+pass=your-secure-password
+
+[referrals]
+# غيّر YOUR_XXX_REF بكود الإحالة الخاص بك من كل موقع
+btc=https://freebitcoin.io/?ref=YOUR_BTC_REF
+eth=https://freeethereum.com/?ref=YOUR_ETH_REF
+ltc=https://free-ltc.com/?ref=YOUR_LTC_REF
+usdt=https://freetether.com/?ref=YOUR_USDT_REF
+usdc=https://freeusdcoin.com/?ref=YOUR_USDC_REF
+bnb=https://freebinancecoin.com/?ref=YOUR_BNB_REF
+link=https://freechainlink.io/?ref=YOUR_LINK_REF
+neo=https://freeneo.io/?ref=YOUR_NEO_REF
+ada=https://freecardano.com/?ref=YOUR_ADA_REF
+doge=https://free-doge.com/?ref=YOUR_DOGE_REF
+tron=https://free-tron.com/?ref=YOUR_TRON_REF
+dash=https://freedash.io/?ref=YOUR_DASH_REF
+xrp=https://coinfaucet.io/?ref=YOUR_XRP_REF
+nem=https://freenem.com/?ref=YOUR_NEM_REF
 ```
-Rest assured, I'm not interested in your credentials as this is only used by the bot to run locally to automate a human interaction as you would do so manually.
 
-#### Browser
-This is not required if the bot works for you. Definately required if you plan to run on a Raspberry Pi.
+### 4. التسجيل لأول مرة
+```bash
+npm run signup
+```
+هذا سيسجل حسابك في جميع المواقع الـ 14. **تحقق من بريدك الإلكتروني وأكد الروابط المرسلة.**
 
-For instances where the bot fails to run the bundled Chromium browser, you will need to supply a path to a browser, e.g. running on a Raspberry Pi requires it's own compiled version of the Chromium browser so the path has to be supplied.
+### 5. تشغيل البوت
+```bash
+npm start
+```
+البوت سيعمل تلقائياً كل ساعة ويجمع العملات المتاحة.
 
-To supply the browser can be done as example syntax:  
-**Note: Your browser path may differ.**
+## 📁 هيكل المشروع
+
+```
+crypto-faucet-bot/
+├── config.ini              # الإعدادات الرئيسية (عدل هذا!)
+├── package.json            # تبعيات المشروع وأوامر التشغيل
+├── modules/
+│   ├── system.js           # إعدادات المتصفح والدوال المشتركة
+│   ├── sites.js            # قراءة روابط الإحالة من config.ini
+│   ├── bot.js              # بوت الجمع الرئيسي
+│   ├── signup.js           # بوت التسجيل (شغل مرة واحدة)
+│   └── promo.js            # فحص الرموز الترويجية (اختياري)
+├── signup.sh / .bat        # سكريبتات تشغيل سريعة
+└── crypto-bot.sh / .bat    # سكريبتات تشغيل سريعة
+```
+
+## ⚙️ خيارات config.ini
+
+| الخيار | الوصف | قيم مقترحة |
+|----------|---------|-------------|
+| `user.email` | بريدك الإلكتروني | `your@email.com` |
+| `user.pass` | كلمة المرور | `strong-password` |
+| `platform.headless` | تشغيل بدون واجهة | `true` (خادم) / `false` (محلي) |
+| `platform.browserpath` | مسار متصفح مخصص | اترك `none` افتراضياً |
+| `platform.checkpromo` | فحص الرموز الترويجية | `true` / `false` |
+| `referrals.*` | روابط الإحالة الـ 14 | غيّر `YOUR_XXX_REF` |
+
+## 🔗 كيف تحصل على روابط الإحالة؟
+
+1. سجل في كل موقع من المواقع الـ 14 يدوياً
+2. اذهب لإعدادات الحساب → Referral / Affiliate
+3. انسخ رابط الإحالة الخاص بك (يحتوي على `?ref=YOUR_CODE`)
+4. ضعه في `config.ini` במקום الرابط الافتراضي
+
+**مثال:** إذا كان رابط إحالتك في FreeBitcoin هو `https://freebitcoin.io/?ref=123456`، ضع:
 ```ini
-### Windows ###
-browserpath=C:\Program Files (x86)\Google\Chrome\Application\chrome.exe
-
-### Linux ###
-browserpath=/usr/bin/chromium-browser
+btc=https://freebitcoin.io/?ref=123456
 ```
 
-### 2. Signing Up
-You need to first sign up to the Faucet site with an account before you can start claiming the coins.
+## 💡 نصائح للمبتدئين
 
-To make life simpler, there is a `signup.sh/.bat` script that will automatically do the registering for you. It will read the configuration file `config.ini` for the credentials you've provided. All you have to do is just execute the script. 
+1. **شغل على خادم (VPS)** - ليعمل 24/7 بدون إبقاء جهازك مفتوحاً
+2. **استخدم PM2** للتشغيل في الخلفية:
+   ```bash
+   npm install -g pm2
+   pm2 start npm --name "faucet-bot" -- start
+   pm2 save
+   pm2 startup
+   ```
+3. **راجع السجلات** يومياً: `pm2 logs faucet-bot`
+4. **لا تشغل عدة نسخ** بنفس الحساب - سيؤدي للحظر
 
-Once the script bot signed up to all the sites, you just need to check your mail box for the email you've used in the `config.ini` and confirm the account creation otherwise the bot won't be able to claim the rewards.
+## ⚠️ تنبيهات هامة
 
-#### Windows
-```console
-signup.bat
-```
+- **هذا للأغراض التعليمية** - استخدم بمسؤولية
+- **احترم شروط كل موقع** - عدم الإفراط في الطلبات
+- **البوت يجمع مبالغ صغيرة** - لا تتوقع ثروة سريعة
+- **بعض المواقع قد تغير هيكلها** - قد يحتاج البوت تحديثاً
+- **لا تشارك `config.ini`** - يحتوي على بياناتك الحساسة
 
-#### Linux | macOS
-Make sure that the script is executable if it isn't.
-```console
-chmod +x signup.sh
-sh signup.sh
-```
+## 🐛 استكشاف الأخطاء
 
-### 3. Running the Bot
-Running the bot is as simple as executing the `shell (Unix)` or `batch (Windows)` script.
+| المشكلة | الحل |
+|----------|-------|
+| `Error: Failed to launch browser` | ثبت Chromium: `npx puppeteer browsers install chrome` |
+| `Timeout` | زد `waitUntil` أو تحقق من اتصالك |
+| `Login failed` | تأكد من تأكيد البريد الإلكتروني |
+| `Selector not found` | الموقع غيّر تصميمه - افتح issue |
 
-#### Windows
-```console
-crypto-bot.bat
-```
+## 📄 الترخيص
 
-#### Linux | macOS
-Make sure that the script is executable if it isn't.
-```console
-chmod +x crypto-bot.sh
-sh crypto-bot.sh
-```
+MIT License - حر للاستخدام والتعديل والتوزيع.
 
-### 4. Updating
-When changes have been pushed out, you can update the bots to the latest from this repository by invoking `git pull` from the main directory. 
+---
 
-In the event that the command failed due to your local changes conflicting, you will need to reset the local changes to default and then pull the latest changes. You can do this with `git reset --hard`. This will revert all changes and you can proceed with pulling the new changes. Note that resetting means you need to re-configure your `config.ini` again.
-
-If after updating, the bot fails when attempting to run, simply remove the `node_modules` completely and re-install the required modules with `npm i`.
-
-To remove the node modules from `Terminal` or `Command Prompt`, invoke:
-
-#### Linux | macOS
-```console
-rm -rf node_modules
-```
-
-#### Windows
-```console
-rd /q/s node_modules
-```
-
-### New Faucets Added
-In addition to updates, there may occasionally be new faucets added. If that's the case, after you've update the bots, you can simply run the `signup.sh/bat` script to register any new faucets that have been added.
-
-## Running Unattended
-Because it's a script that's ran on console level, you can set the script to run at startup. There are various ways to achieve this.
-
-### Windows
-You can use Windows' built-in Task Scheduler to make the script run at startup. You can find out how to do that **[here](https://www.thewindowsclub.com/run-batch-files-silently-on-windows)**.
-
-### Linux | macOS
-On UNIX type systems you could use a combination of **[crontab](https://help.dreamhost.com/hc/en-us/articles/215767047-Creating-a-custom-Cron-Job)** and **[screen](https://linuxize.com/post/how-to-use-linux-screen/)** to create a cron job to run on startup. You can choose not to use `screen` if you like.
-
-
-## Support & Donations
-If you choose to register the sites manually instead and or to support the project, kindly register with my referral links. You can also share the links and the bot with others.
-
-**I also accept donations:**  
-- **BTC:** bc1qq993w3mxsf5aph5c362wjv3zaegk37tcvw7rl4
-- **ETH:** 0x2601B9940F9594810DEDC44015491f0f9D6Dd1cA
-- **PayPal:** [@xterna](@xterna)
-
-#### Referrals to Faucet
-[![BTC](https://freebitcoin.io/img/freebitcoin/banners/Banner468x60.jpg)](https://freebitcoin.io/?ref=366602)  
-**BTC- https://freebitcoin.io/?ref=366602**
-
-[![ETH](https://freeethereum.com/img/freeethereum/banners/Banner468x60.jpg)](https://freeethereum.com/?ref=96650)  
-**ETH - https://freeethereum.com/?ref=96650**
-
-[![LTC](https://free-ltc.com/img/freelitecoin/banners/Banner468x60.jpg)](https://free-ltc.com/?ref=27952)  
-**LTC - https://free-ltc.com/?ref=27952**  
-
-[![USDT](https://freetether.com/img/freetether/banners/Banner468x60.jpg)](https://freetether.com/?ref=114067)  
-**USDT - https://freetether.com/?ref=114067**  
-
-[![USDC](https://freeusdcoin.com/img/freeusdcoin/banners/Banner468x60.jpg)](https://freeusdcoin.com/?ref=75332)  
-**USDC - https://freeusdcoin.com/?ref=75332**  
-
-[![BNB](https://freebinancecoin.com/img/freebinancecoin/banners/Banner468x60.jpg)](https://freebinancecoin.com/?ref=72163)  
-**BNB - https://freebinancecoin.com/?ref=72163**  
-
-[![LINK](https://freechainlink.io/img/freechain/banners/Banner468x60.jpg)](https://freechainlink.io/?ref=34381)  
-**LINK - https://freechainlink.io/?ref=34381**  
-
-[![NEO](https://freeneo.io/img/freeneo/banners/Banner468x60.jpg)](https://freeneo.io/?ref=39047)  
-**NEO - https://freeneo.io/?ref=39047**  
-
-[![ADA](https://freecardano.com/img/freecardano/banners/Banner468x60.jpg)](https://freecardano.com/?ref=249042)  
-**ADA - https://freecardano.com/?ref=249042**  
-
-[![DOGE](https://free-doge.com/img/freedoge/banners/Banner468x60.jpg)](https://free-doge.com/?ref=14646)  
-**DOGE - https://freecardano.com/?ref=249042**  
-
-[![TRON](https://free-tron.com/img/freetron/banners/Banner468x60.jpg)](https://free-tron.com/?ref=100636)  
-**TRON - https://free-tron.com/?ref=100636**  
-
-[![DASH](https://freedash.io/img/freedash/banners/Banner468x60.jpg)](https://freedash.io/?ref=54242)  
-**DASH - https://freedash.io/?ref=54242**  
-
-[![XRP](https://coinfaucet.io/img/coinfaucet/banners/Banner468x60.jpg)](https://coinfaucet.io/?ref=698164)  
-**XRP - https://coinfaucet.io/?ref=698164**  
-
-[![NEO](https://freenem.com/img/freenem/banners/Banner468x60.jpg)](https://freenem.com/?ref=251426)  
-**NEM - https://freenem.com/?ref=251426**  
+**ملاحظة:** هذا البوت يجمع "غبار العملات" (كميات صغيرة جداً). الغرض الرئيسي هو التعلم وفهم الأتمتة، مع إمكانية كسب دولارات قليلة شهرياً عبر الإحالات.

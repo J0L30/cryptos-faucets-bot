@@ -1,43 +1,66 @@
 const system = require('./system');
 
+/**
+ * جلب الرموز الترويجية من تويتر (اختياري)
+ * يمكن تعطيله من config.ini: checkpromo=false
+ */
 async function getPromoCodes(page) {
-    if (!system.configs.get('platform.checkpromo')) {
-        page.close(); 
+    const checkPromo = system.configs.get('platform.checkpromo');
+    if (checkPromo === 'false' || checkPromo === false) {
+        console.log('🎁 فحص الرموز الترويجية: معطل');
+        page.close();
         return [];
     }
 
     const website = 'https://twitter.com/cryptosfaucets';
     
-    console.log('\n----[ CHECK FOR PROMO CODES ]----------------------');
-    await system.useInterceptor(page, ['other']);
-    await page.goto(website, {waitUntil: 'networkidle2'});
-    await sleep(700);
-
-    console.log('Website: ' + website);
-    console.log('Time:    ' + system.getCurrentTime() + '\n');
+    console.log('\n🎁 فحص الرموز الترويجية...');
+    await system.useInterceptor(page);
     
-    const promoCodes = await page.evaluate(() => {
-        const spans = document.querySelectorAll('span');
-        const promoCodes = [];
+    try {
+        await page.goto(website, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await sleep(2000);
 
-        let elem;
-        for (let item of spans) {
-            elem = item.innerText;
-            if (elem.includes('FREE ROLL PROMO CODE')) {
-                elem = elem.slice(59, elem.length).replace(/(=\s)/g, '').split('\nValid until ');
-                elem[1] = Date.parse(elem[1].replace(/[(am)(pm)]/g, '').trim());
-                promoCodes.push(elem);
+        const promoCodes = await page.evaluate(() => {
+            const codes = [];
+            // البحث في النصوص عن رموز ترويجية
+            const walker = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+            
+            let node;
+            while (node = walker.nextNode()) {
+                const text = node.textContent.trim();
+                if (text.includes('FREE ROLL PROMO CODE') || text.includes('PROMO CODE')) {
+                    // محاولة استخراج الرمز والتاريخ
+                    const match = text.match(/([A-Z0-9]{8,})\s+Valid until\s+([^<\n]+)/i);
+                    if (match) {
+                        const expiry = Date.parse(match[2].replace(/[ap]m/gi, '').trim());
+                        if (!isNaN(expiry)) {
+                            codes.push([match[1], expiry]);
+                        }
+                    }
+                }
             }
-        }
+            return codes;
+        });
+
+        page.close();
+        console.log(`   ${promoCodes.length} رمز(ة) ترويجية تم العثور عليها`);
         return promoCodes;
-    });
-    page.close();
-    return promoCodes;
+        
+    } catch (e) {
+        console.log(`   ⚠️ تعذر جلب الرموز: ${e.message}`);
+        page.close();
+        return [];
+    }
 }
 
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
-
 
 exports.getPromoCodes = getPromoCodes;

@@ -1,20 +1,21 @@
 #!/bin/sh
 
-NODE=`which node`
+# سكريبت تشغيل التسجيل - يوجه للمجلد الصحيح ويشغل npm run signup
 
 run() {
-    clear && $NODE modules/signup.js
+    clear
+    npm run signup
 }
 
-UNAME=$( command -v uname)
-case $( "${UNAME}" | tr '[:upper:]' '[:lower:]') in
+UNAME=$(command -v uname)
+case $("${UNAME}" | tr '[:upper:]' '[:lower:]') in
   linux*)
-    ABSPATH=$(readlink -f $0)
-    ABSDIR=$(dirname $ABSPATH)
-    cd $ABSDIR; run
+    ABSPATH=$(readlink -f "$0")
+    ABSDIR=$(dirname "$ABSPATH")
+    cd "$ABSDIR"; run
     ;;
   darwin*)
     DIR="$(dirname "$(readlink -f "$0")")"
-    cd $DIR; run
+    cd "$DIR"; run
     ;;
 esac

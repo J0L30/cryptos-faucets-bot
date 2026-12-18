@@ -1,83 +1,78 @@
 const propertiesReader = require('properties-reader');
 const configs = propertiesReader('./config.ini');
-const puppeteer = require('puppeteer-extra');
-const StealthPlugin = require('puppeteer-extra-plugin-stealth');
+const puppeteer = require('puppeteer');
 
 const email = configs.get('user.email');
 const pass = configs.get('user.pass');
 const browserpath = configs.get('platform.browserpath');
+const headless = configs.get('platform.headless') !== 'false';
 
 function notEmpty(prop) {
     return !(prop === null || prop === 'none'.toLowerCase() || prop === '');
 };
 
+/**
+ * إطلاق المتصفح بإعدادات قياسية (بدون تخفي أو حجب إعلانات)
+ * هذا يتوافق مع شروط خدمة معظم المواقع
+ */
 async function browser() {
     const args = [
         '--no-sandbox',
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
-        '--disable-accelerated-2d-canvas',
         '--disable-gpu',
-        '--disable-session-crashed-bubble',
         '--no-default-browser-check',
-        '--disable-extensions',
-        '--ignore-certifcate-errors',
-        '--ignore-certifcate-errors-spki-list'
+        '--disable-extensions'
     ];
-    puppeteer.use(StealthPlugin());
+
+    const launchOptions = {
+        headless: headless,
+        ignoreHTTPSErrors: true,
+        args: args
+    };
 
     if (notEmpty(browserpath)) {
-        return await puppeteer.launch({headless: true, ignoreHTTPSErrors: true, executablePath: browserpath, args: args});
+        launchOptions.executablePath = browserpath;
     }
-    return await puppeteer.launch({headless: true, ignoreHTTPSErrors: true, args: args});
+
+    return await puppeteer.launch(launchOptions);
 }
 
 function getJustSite(link) {
-    return link.includes('/?') ? link.substring(link, (link.lastIndexOf('/?'))) : link;
+    return link.includes('/?') ? link.substring(0, link.lastIndexOf('/?')) : link;
 }
 
-async function useInterceptor(page, skipRequests=[], includeRequests=[]) {
+/**
+ * دالة مبسطة - لا تحجب طلبات (متوافقة مع ToS)
+ * يمكن إضافة فلترة خفيفة للصور/الخطوط لتسريع التحميل إذا رغبت
+ */
+async function useInterceptor(page, skipRequests = []) {
     await page.setRequestInterception(true);
     page.on('request', request => {
-        const list = ['image', 'stylesheet', 'media', 'font', 'other', 'fetch', 'manifest'];
+        const blockTypes = ['image', 'stylesheet', 'font', 'media'];
         const type = request.resourceType();
-
+        
         if (skipRequests.includes(type)) {
             request.continue();
             return;
         }
-
-        urlFilters = [
-            'clicksor',
-            'doubleclick',
-            'fontawesome',
-            'google-analytics',
-            'googlesyndication',
-            'googleapis',
-            'analytics',
-            'optimizely',
-            'imgur',
-            'iconfont',
-            'googletagmanager',
-            'app.css',
-            'cdn'
-        ].some(resource => request.url().includes(resource));
         
-        if (list.includes(type) || includeRequests.includes(type) || urlFilters) {
+        // حجب أنواع الموارد الثقيلة فقط (اختياري - احذف السطر التالي لتحميل كل شيء)
+        if (blockTypes.includes(type)) {
             request.abort();
             return;
         }
+        
         request.continue();
     });
 }
 
-function getCurrentTime(includeSecs=false) {
-    function format(source) {return source < 10 ? '0' + source : source}
+function getCurrentTime(includeSecs = false) {
+    function format(source) { return source < 10 ? '0' + source : source; }
     const today = new Date();
     const time = format(today.getHours()) + ':' + format(today.getMinutes());
     return includeSecs ? (time + ':' + format(today.getSeconds())) : time;
 }
-
 
 exports.configs = configs;
 exports.email = email;

@@ -2,4 +2,4 @@
 
 cd "%~dp0"
 
-cls && node modules\signup.js
+cls && npm run signup
